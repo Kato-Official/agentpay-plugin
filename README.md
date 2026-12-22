@@ -1,42 +1,39 @@
 # AgentPay plugin for Claude
 
-Payments for AI agents. Your agent gets its own card with a limit you set, clears the bank's 3DS check itself, and checks out in its own browser. Zero taps from you.
+Developer primitives for AI agents on `https://api.agentpay.global`: wallet funding, controlled virtual cards with hard spend caps, card spend status, store login handoffs, email notifications, and account events.
 
-This plugin is one skill. It teaches Claude the six AgentPay tools (`complete_purchase`, `get_checkout_status`, `issue_card`, `get_spend_status`, `get_wallet`, `create_topup_link`), the statuses a checkout goes through, and the rules: never above the cap, one card per purchase, 3DS handled by AgentPay, never ask the person for an OTP.
+This plugin ships one skill (`skills/agentpay/SKILL.md`). It teaches Claude the live AgentPay developer primitives, whole-cent USD limits, idempotency rules, and safety boundaries.
 
 ## What it runs and where data goes
 
-- The plugin runs nothing on your computer. It is Markdown, JSON and two PNG images.
-- The skill talks about exactly one service, the AgentPay API at `https://api.agentpay.global`, which Claude calls only when you ask it to buy or check something, with the API key you give it or through the AgentPay MCP server you add yourself.
-- The plugin stores nothing. Your AgentPay account keeps its own purchase history, which you see in the console at https://app.agentpay.global.
-- The agent never sees a full card number. AgentPay mints the card at the final review and pays inside its own browser.
+- The plugin runs nothing on your computer. It contains Markdown, JSON, and two PNG images.
+- The skill describes one service, the AgentPay API at `https://api.agentpay.global` (OpenAPI contract at `https://api.agentpay.global/openapi.json`).
+- The plugin stores nothing. Your AgentPay account history lives in the console at https://app.agentpay.global.
+- MCP tools never expose card PAN or CVV reveal (`POST /v1/cards/reveal`). Keep raw card credentials strictly out of models, logs, and chat.
 
 ## Install
 
 From Anthropic's directory on claude.ai, or in Claude Code:
 
-```
+```sh
 claude plugin marketplace add Kato-Official/agentpay-plugin
 claude plugin install agentpay@agentpay
 ```
 
-Get a key at https://app.agentpay.global, Developer, API keys. Sign-up is open and free to start.
+Create an API key at https://app.agentpay.global.
 
-## The tools as MCP tools, optional
+## MCP setup (optional)
 
-To have the six tools appear as tools in Claude Code rather than as API calls, add the AgentPay MCP server once, with your own key:
+To use the 19 AgentPay tools in Claude Code, install Node.js 18 or later. Configure the host to supply `AGENTPAY_API_KEY` from its secret store when starting Claude Code. Keep the key out of command history.
 
+```sh
+claude mcp add --transport stdio agentpay -- npx -y @agentpay-global/mcp@0.4.0
 ```
-claude mcp add agentpay --env AGENTPAY_API_KEY=YOUR_AGENTPAY_API_KEY -- npx -y @agentpay-global/mcp
-```
 
-## Two modes
+The optional server runs locally and makes HTTPS requests to AgentPay. Check the tool list and use `get_me` before any write.
 
-- Asks you first (default): every purchase waits for your yes in the console, however small.
-- Buys on its own: pays without asking, never past the card's limit.
+## Links
 
-## Elsewhere
+[Website](https://agentpay.global) | [Docs](https://agentpay.global/docs) | [OpenAPI](https://api.agentpay.global/openapi.json) | [Privacy](https://agentpay.global/legal/privacy.html) | [Terms](https://agentpay.global/legal/terms.html) | [Support](https://agentpay.global/contact.html). Find the MCP configuration and tool schemas in [Kato-Official/agentpay-skills](https://github.com/Kato-Official/agentpay-skills).
 
-Links: [website](https://agentpay.global), [docs](https://agentpay.global/docs), [privacy](https://agentpay.global/legal/privacy.html), [terms](https://agentpay.global/legal/terms.html), [support](https://agentpay.global/contact.html). The SDKs, the MCP server and the raw tool schemas live in [Kato-Official/agentpay-skills](https://github.com/Kato-Official/agentpay-skills).
-
-MIT License, Joomjoo LLC.
+MIT License, AgentPay AI Inc.

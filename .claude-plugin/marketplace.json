@@ -5,14 +5,14 @@
     "email": "support@joomjoo.com"
   },
   "metadata": {
-    "description": "Payments for AI agents: the AgentPay skill and MCP server.",
-    "version": "0.3.2"
+    "description": "The AgentPay skill for wallet funding, controlled cards, store logins and events.",
+    "version": "0.4.0"
   },
   "plugins": [
     {
       "name": "agentpay",
       "source": "./",
-      "description": "Payments for AI agents. A card with a limit you set, 3DS cleared, checkout in the agent's own browser.",
+      "description": "Developer primitives for AI agents: wallet funding, controlled virtual cards, spend status, store logins, and account events.",
       "category": "productivity"
     }
   ]
